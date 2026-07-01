@@ -22,7 +22,6 @@ module.exports = {
 
 	// Root directory for tests
 	rootDir: '.',
-	roots: [ '<rootDir>', '<rootDir>/tests/js' ],
 
 	// Test setup files run after Jest environment is set up
 	setupFilesAfterEnv: [
@@ -33,18 +32,20 @@ module.exports = {
 	// Module resolution aliases
 	moduleNameMapper: {
 		...defaultConfig.moduleNameMapper,
-		// Path alias for assets/src directory
-		'^@/(.*)$': '<rootDir>/assets/src/$1',
+		// Path alias for src directory
+		'^@/(.*)$': '<rootDir>/src/$1',
+		// Mock for WordPress Interactivity API (not available in test environment)
+		'^@wordpress/interactivity$':
+			'<rootDir>/tests/js/__mocks__/wordpress-interactivity.ts',
 	},
 
 	// Directories to ignore when searching for tests
 	testPathIgnorePatterns: [
 		'/node_modules/',
 		'/build/',
-		'/inc',
 		'/vendor/',
 		'/tests/e2e/',
-		'/tests/phpunit/',
+		'/tests/php/',
 	],
 
 	// Test match patterns
@@ -55,13 +56,16 @@ module.exports = {
 
 	// Files to include in coverage reports
 	collectCoverageFrom: [
-		'assets/src/**/*.{js,jsx,ts,tsx}',
+		'src/**/*.{ts,tsx}',
 		// Exclude type definition files
-		'!assets/src/**/*.d.ts',
+		'!src/**/*.d.ts',
 		// Exclude barrel exports
-		'!assets/src/**/index.{js,tsx,jsx}',
+		'!src/**/index.ts',
+		// Exclude WordPress block JSON schemas
+		'!src/**/*.json',
 		// Exclude style files
-		'!assets/src/**/*.{css,scss}',
+		'!src/**/*.scss',
+		'!src/**/*.css',
 	],
 
 	// Coverage output directory

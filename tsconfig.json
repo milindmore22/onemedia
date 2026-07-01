@@ -6,7 +6,7 @@
 		"rootDir": ".",
 		"outDir": "./build",
 		"paths": {
-			"@/*": [ "./assets/src/*" ]
+			"@/*": [ "./src/*" ]
 		},
 		"types": [ "jest", "node" ]
 	},

@@ -6,10 +6,10 @@
 >
 	<description>Sniffs for OneMedia</description>
 
-	<!-- What to scan: include any root-level PHP files and any folders that contain PHP -->
+	<file>./framework/</file>
 	<file>./inc/</file>
 	<file>./templates/</file>
-	<file>./tests/phpunit</file>
+	<file>./tests/php/</file>
 	<file>./onemedia.php</file>
 	<file>./uninstall.php</file>
 

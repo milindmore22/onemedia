@@ -2,7 +2,7 @@
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
-	bootstrap="tests/phpunit/bootstrap.php"
+	bootstrap="tests/php/bootstrap.php"
 	backupGlobals="false"
 	cacheDirectory="tests/_output/.phpunit.cache"
 	colors="true"
@@ -20,11 +20,13 @@
 >
 	<testsuites>
 		<testsuite name="unit">
-			<directory suffix=".php">tests/phpunit/Unit</directory>
+			<directory suffix=".php">tests/php/Unit</directory>
+			<directory suffix=".php">tests/php/Framework</directory>
 		</testsuite>
 	</testsuites>
 	<source>
 		<include>
+			<directory suffix=".php">framework</directory>
 			<directory suffix=".php">inc</directory>
 			<file>onemedia.php</file>
 			<file>uninstall.php</file>

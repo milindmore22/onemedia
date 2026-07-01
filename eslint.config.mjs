@@ -25,7 +25,7 @@ export default [
 	{
 		rules: {
 			// Turn off no-unsafe-wp-apis (project opt-out)
-			'@wordpress/no-unsafe-wp-apis': 'warn',
+			'@wordpress/no-unsafe-wp-apis': 'off',
 
 			// i18n text domain enforcement for this plugin
 			'@wordpress/i18n-text-domain': [

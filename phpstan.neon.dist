@@ -24,6 +24,7 @@ parameters:
 	paths:
 		- onemedia.php
 		- uninstall.php
+		- framework/
 		- inc/
 		- templates/
 	excludePaths:
