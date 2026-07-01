@@ -1,6 +1,6 @@
 <?php
 /**
- * This will be executed when the plugin is uninstalled via the WordPress admin.
+ * This will be executed when the plugin is uninstalled.
  *
  * @package OneMedia
  */
@@ -47,10 +47,12 @@ function run_uninstaller(): void {
  */
 function uninstall(): void {
 	delete_plugin_data();
+	delete_options();
+	delete_transients();
 }
 
 /**
- * Deletes meta, options, transients, etc.
+ * Deletes custom postmeta, terms, and relationships.
  */
 function delete_plugin_data(): void {
 	global $wpdb;
@@ -117,9 +119,13 @@ function delete_plugin_data(): void {
 			)
 		);
 	}
+}
 
+/**
+ * Deletes options.
+ */
+function delete_options(): void {
 	$options = [
-		// Add more options as needed.
 		PLUGIN_PREFIX . 'version', // Set by Main::activate().
 		PLUGIN_PREFIX . 'show_onboarding',
 
@@ -139,6 +145,20 @@ function delete_plugin_data(): void {
 
 	foreach ( $options as $option ) {
 		delete_option( $option );
+	}
+}
+
+/**
+ * Deletes transients.
+ */
+function delete_transients(): void {
+	$transients = [
+		// Add more transients as needed.
+		'@todo',
+	];
+
+	foreach ( $transients as $transient ) {
+		delete_transient( $transient );
 	}
 }
 

@@ -64,11 +64,11 @@ constants();
 
 // If autoloader fails, we cannot proceed.
 require_once __DIR__ . '/inc/Autoloader.php';
-if ( ! \OneMedia\Autoloader::autoload() ) {
+if ( ! class_exists( 'OneMedia\Autoloader' ) || ! \OneMedia\Autoloader::autoload() ) {
 	return;
 }
 
 // Load the plugin.
 if ( class_exists( '\OneMedia\Main' ) ) {
-	\OneMedia\Main::instance();
+	\OneMedia\Main::get_instance();
 }
