@@ -25,6 +25,8 @@ CLAUDE.md
 # Dependencies
 /vendor/
 /node_modules/
+.composer-home/
+.composer-cache/
 
 # Generated language files
 /languages/*
