@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Prepare release
         id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
@@ -34,7 +34,7 @@ jobs:
     if: ${{ needs.release-please.outputs.release_created }}
     uses: ./.github/workflows/reusable-build.yml
     with:
-      php-version: '8.4'
+      php-version: '8.2'
       artifact-name: onemedia
     secrets: inherit
 

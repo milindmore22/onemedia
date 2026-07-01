@@ -5,6 +5,9 @@ on:
     branches:
       - main
   pull_request:
+    branches:
+      - main
+      - release/**
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
@@ -12,12 +15,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
   cancel-in-progress: true
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   detect:
     name: Detect Changes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
@@ -35,6 +39,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        # Omit this or set it to true if later steps in this job need authenticated git operations (for example, in private repositories).
         with:
           persist-credentials: false
 
@@ -47,18 +52,24 @@ jobs:
               - '**.php'
               - 'composer.*'
             phpcs:
-              - '.github/workflows/reusable-phpcs.yml'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/reusable-phpcs-public.yml' # Update this if using private reusable workflow
               - '.phpcs.xml.dist'
             phpstan:
-              - '.github/workflows/reusable-phpstan.yml'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/reusable-phpstan-public.yml' # Update this if using private reusable workflow
               - 'phpstan.neon.dist'
             phpunit:
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/reusable-phpunit-public.yml' # Update this if using private reusable workflow
               - 'tests/**/*.php'
-              - '.github/workflows/reusable-phpunit.yml'
               - 'phpunit.xml.dist'
               - 'package*.json'
+              - '.wp-env.test.json'
             js:
-              - .github/workflows/reusable-lint-css-js.yml
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/reusable-lint-css-js-public.yml' # Update this if using private reusable workflow
+              - '.nvmrc'
               - '**.cjs'
               - '**.js'
               - '**.jsx'
@@ -68,53 +79,60 @@ jobs:
               - '**.ts'
               - '**.tsx'
               - 'package*.json'
-              - 'eslint.config.mjs'
               - 'tsconfig*.json'
             css:
-              - .github/workflows/reusable-lint-css-js.yml
               - '**.css'
               - '**.scss'
+              - '.editorconfig'
+              - '.browserslistrc'
               - '.stylelintignore'
-              - '.stylelintrc*'
+              - '.stylelint.config.js'
             e2e:
-              - '.github/workflows/reusable-e2e.yml'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/reusable-e2e-public.yml' # Update this if using private reusable workflow
               - 'tests/e2e/**/*'
+              - 'playwright.config.ts'
             jest:
-              - '.github/workflows/reusable-jest.yml'
-              - 'assets/src/**/__tests__/**/*'
-              - 'assets/src/**/*.test.ts'
-              - 'assets/src/**/*.test.tsx'
-              - 'assets/src/**/*.spec.ts'
-              - 'assets/src/**/*.spec.tsx'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/reusable-jest-public.yml' # Update this if using private reusable workflow
               - 'tests/js/**/*'
+              - 'src/**/__tests__/**/*'
+              - 'src/**/*.test.ts'
+              - 'src/**/*.test.tsx'
+              - 'src/**/*.spec.ts'
+              - 'src/**/*.spec.tsx'
               - 'jest.config.js'
               - 'package*.json'
+              - '.wp-env.test.json'
 
   phpcs:
     name: PHPCS
     needs: detect
     if: needs.detect.outputs.php == 'true' || needs.detect.outputs.phpcs == 'true'
-    uses: ./.github/workflows/reusable-phpcs.yml
+    uses: ./.github/workflows/reusable-phpcs-public.yml
+    # uses: ./.github/workflows/reusable-phpcs.yml
     permissions:
       contents: read
     with:
-      php-version: '8.4'
+      php-version: '8.2'
 
   phpstan:
     name: PHPStan
     needs: detect
     if: needs.detect.outputs.php == 'true' || needs.detect.outputs.phpstan == 'true'
-    uses: ./.github/workflows/reusable-phpstan.yml
+    uses: ./.github/workflows/reusable-phpstan-public.yml
+    # uses: ./.github/workflows/reusable-phpstan.yml
     permissions:
       contents: read
     with:
-      php-version: '8.4'
+      php-version: '8.2'
 
   lint-css-js:
     name: CSS/JS Lint
     needs: detect
     if: needs.detect.outputs.css == 'true' || needs.detect.outputs.js == 'true'
-    uses: ./.github/workflows/reusable-lint-css-js.yml
+    uses: ./.github/workflows/reusable-lint-css-js-public.yml
+    # uses: ./.github/workflows/reusable-lint-css-js.yml
     permissions:
       contents: read
 
@@ -122,7 +140,8 @@ jobs:
     name: Jest Unit Tests
     needs: detect
     if: needs.detect.outputs.js == 'true' || needs.detect.outputs.jest == 'true'
-    uses: ./.github/workflows/reusable-jest.yml
+    uses: ./.github/workflows/reusable-jest-public.yml
+    # uses: ./.github/workflows/reusable-jest.yml
     permissions:
       contents: read
     with:
@@ -130,13 +149,16 @@ jobs:
 
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
-    needs: detect
+    needs: [detect, build-plugin-zip]
     if: needs.detect.outputs.php == 'true' || needs.detect.outputs.phpunit == 'true'
-    uses: ./.github/workflows/reusable-phpunit.yml
+    uses: ./.github/workflows/reusable-phpunit-public.yml
+    # uses: ./.github/workflows/reusable-phpunit.yml
     permissions:
       contents: read
     strategy:
       fail-fast: false
+      # Uncomment this on private runners, which can't run multiple wp-env instances in parallel.
+      max-parallel: 1
       matrix:
         php: ['8.4', '8.3', '8.2']
         wp: ['latest']
@@ -152,21 +174,24 @@ jobs:
 
   e2e:
     name: E2E Tests
-    needs: detect
+    needs: [detect, build-plugin-zip]
+    # needs: phpstan
     if: needs.detect.outputs.php == 'true' || needs.detect.outputs.e2e == 'true' || needs.detect.outputs.js == 'true' || needs.detect.outputs.css == 'true'
-    uses: ./.github/workflows/reusable-e2e.yml
+    uses: ./.github/workflows/reusable-e2e-public.yml
+    # uses: ./.github/workflows/reusable-e2e.yml
     permissions:
       contents: read
     with:
-      php-version: '8.4'
+      php-version: '8.2'
 
   build-plugin-zip:
     name: Build Plugin Zip
     permissions:
       contents: read
-    uses: ./.github/workflows/reusable-build.yml
+    uses: ./.github/workflows/reusable-build-public.yml
+    # uses: ./.github/workflows/reusable-build.yml
     with:
-      php-version: '8.4'
+      php-version: '8.2'
       artifact-name: onemedia-pr${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
     secrets: inherit
 
@@ -174,7 +199,8 @@ jobs:
     name: Playground Preview
     needs: build-plugin-zip
     if: github.event_name == 'pull_request'
-    uses: ./.github/workflows/reusable-wp-playground-pr-preview.yml
+    uses: ./.github/workflows/reusable-wp-playground-pr-preview-public.yml
+    # uses: ./.github/workflows/reusable-wp-playground-pr-preview.yml
     permissions:
       actions: read
       contents: write
