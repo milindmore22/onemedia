@@ -73,24 +73,6 @@ final class Utils {
 	 * @return string Template markup.
 	 */
 	public static function get_template_content( string $slug, array $vars = [] ): string {
-		ob_start();
-
-		$template = sprintf( '%s.php', $slug );
-
-		$located_template = '';
-		if ( file_exists( self::TEMPLATES_PATH . '/' . $template ) ) {
-			$located_template = self::TEMPLATES_PATH . '/' . $template;
-		}
-
-		if ( '' === $located_template ) {
-			ob_end_clean();
-			return '';
-		}
-
-		$vars = $vars;
-
-		include $located_template; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable
-
-		return ob_get_clean() ?: '';
+		return \OneMedia\Core\Templates::get_template_content( $slug, null, $vars );
 	}
 }

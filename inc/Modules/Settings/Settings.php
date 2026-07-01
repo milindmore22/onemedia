@@ -9,8 +9,8 @@ declare(strict_types = 1);
 
 namespace OneMedia\Modules\Settings;
 
-use OneMedia\Contracts\Interfaces\Registrable;
-use OneMedia\Encryptor;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
+use OneMedia\Framework\Encryptor;
 
 /**
  * Class - Settings

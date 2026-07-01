@@ -10,13 +10,13 @@ declare(strict_types = 1);
 
 namespace OneMedia\Modules\Settings;
 
-use OneMedia\Contracts\Interfaces\Registrable;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Modules\Core\Assets;
 
 /**
- * Class Admin
+ * Class Admin_Screen
  */
-final class Admin implements Registrable {
+final class Admin_Screen implements Registrable {
 	/**
 	 * The menu slug for the admin menu.
 	 *

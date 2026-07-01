@@ -9,7 +9,7 @@ declare( strict_types = 1 );
 
 namespace OneMedia;
 
-use OneMedia\Contracts\Traits\Singleton;
+use OneMedia\Framework\Contracts\Traits\Singleton;
 
 /**
  * Class - Main
@@ -21,12 +21,12 @@ final class Main {
 	 * Registrable classes are entrypoints that "hook" into WordPress.
 	 * They should implement the Registrable interface.
 	 *
-	 * @var class-string<\OneMedia\Contracts\Interfaces\Registrable>[]
+	 * @var class-string<\OneMedia\Framework\Contracts\Interfaces\Registrable>[]
 	 */
 	private const REGISTRABLE_CLASSES = [
 		Modules\Core\Rest::class,
 		Modules\Core\Assets::class,
-		Modules\Settings\Admin::class,
+		Modules\Settings\Admin_Screen::class,
 		Modules\Settings\Settings::class,
 		Modules\Rest\Basic_Options_Controller::class,
 		Modules\Rest\Media_Sharing_Controller::class,
@@ -42,7 +42,7 @@ final class Main {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function instance(): self {
+	public static function get_instance(): self {
 		if ( ! isset( self::$instance ) ) {
 			self::$instance = new self();
 			self::$instance->setup();
@@ -58,7 +58,9 @@ final class Main {
 		// Load the plugin classes.
 		$this->load();
 
-		// Do other stuff here like dep-checking, telemetry, etc.
+		// Register activation and deactivation hooks.
+		register_activation_hook( ONEMEDIA_FILE, [ self::class, 'activate' ] );
+		register_deactivation_hook( ONEMEDIA_FILE, [ self::class, 'deactivate' ] );
 	}
 
 	/**
@@ -68,15 +70,26 @@ final class Main {
 		// Loop through all the classes, instantiate them, and register any hooks.
 		$instances = [];
 		foreach ( self::REGISTRABLE_CLASSES as $class_name ) {
-			/**
-			 * If it's a singleton, we can use the instance method. Otherwise we instantiate it directly.
-			 *
-			 * @todo reduce use of singletons where possible.
-			 */
 			$instances[ $class_name ] = new $class_name();
 			$instances[ $class_name ]->register_hooks();
 		}
+	}
 
-		// Do other generalizable stuff here.
+	/**
+	 * Runs on successful plugin activation.
+	 *
+	 * @internal description
+	 */
+	public static function activate(): void {
+		update_option( 'onemedia_version', ONEMEDIA_VERSION );
+	}
+
+	/**
+	 * Runs on successful plugin deactivation.
+	 *
+	 * @internal description
+	 */
+	public static function deactivate(): void {
+		// No-op.
 	}
 }

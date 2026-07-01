@@ -2,12 +2,15 @@
 /**
  * Singleton trait.
  *
- * @package OneMedia\Contracts\Traits
+ * Singletons are an ANTI-PATTERN. Use with caution and only when necessary.
+ * In most cases, it's better to use dependency injection.
+ *
+ * @package OneMedia\Framework\Contracts\Traits
  */
 
 declare( strict_types = 1 );
 
-namespace OneMedia\Contracts\Traits;
+namespace OneMedia\Framework\Contracts\Traits;
 
 /**
  * Singleton trait.
@@ -21,7 +24,9 @@ trait Singleton {
 	protected static $instance;
 
 	/**
-	 * Prevent the class from being instantiated directly.
+	 * The single constructor.
+	 *
+	 * It's protected to prevent direct instantiation.
 	 */
 	protected function __construct() {
 		// To be implemented by the class using the trait.
@@ -29,10 +34,8 @@ trait Singleton {
 
 	/**
 	 * Get the instance of the class.
-	 *
-	 * @return static
 	 */
-	final public static function instance() {
+	public static function get_instance(): static {
 		if ( ! isset( static::$instance ) ) {
 			static::$instance = new static();
 		}

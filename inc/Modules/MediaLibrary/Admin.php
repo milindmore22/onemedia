@@ -9,7 +9,7 @@ declare(strict_types = 1);
 
 namespace OneMedia\Modules\MediaLibrary;
 
-use OneMedia\Contracts\Interfaces\Registrable;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Modules\Core\Assets;
 use OneMedia\Modules\MediaSharing\Attachment;
 use OneMedia\Modules\Settings\Settings;

@@ -9,7 +9,7 @@ declare(strict_types = 1);
 
 namespace OneMedia\Modules\MediaSharing;
 
-use OneMedia\Contracts\Interfaces\Registrable;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
 
 /**
  * Class CPT_Restriction

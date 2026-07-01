@@ -9,7 +9,7 @@ declare(strict_types = 1);
 
 namespace OneMedia\Modules\MediaSharing;
 
-use OneMedia\Contracts\Interfaces\Registrable;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Modules\Core\Assets;
 use OneMedia\Modules\Settings\Admin as Settings_Admin;
 use OneMedia\Modules\Settings\Settings;

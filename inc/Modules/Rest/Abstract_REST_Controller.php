@@ -11,7 +11,7 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Modules\Rest;
 
-use OneMedia\Contracts\Interfaces\Registrable;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Modules\Settings\Settings;
 
 /**
