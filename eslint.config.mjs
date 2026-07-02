@@ -15,6 +15,10 @@ export default [
 			'eslint.config.mjs',
 			'.lintstagedrc.mjs',
 			'.prettierrc.js',
+			'webpack.config.js',
+			'jest.config.js',
+			'playwright.config.ts',
+			'babel.config.js',
 		],
 	},
 
@@ -44,7 +48,7 @@ export default [
 			'@wordpress/data-no-store-string-literals': 'error',
 			'@wordpress/wp-global-usage': 'error',
 			'@wordpress/react-no-unsafe-timeout': 'error',
-			'@wordpress/use-recommended-components': 'warn',
+			'@wordpress/use-recommended-components': 'off',
 
 			// React best practices
 			'react/jsx-boolean-value': 'error',

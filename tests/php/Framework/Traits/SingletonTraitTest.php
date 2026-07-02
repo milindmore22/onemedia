@@ -9,9 +9,9 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Tests\Framework\Traits;
 
-use PHPUnit\Framework\Attributes\CoversClass;
 use OneMedia\Framework\Contracts\Traits\Singleton;
 use OneMedia\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Test double for our trait.

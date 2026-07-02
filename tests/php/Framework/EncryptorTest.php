@@ -9,10 +9,10 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Tests\Framework;
 
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use OneMedia\Framework\Encryptor;
 use OneMedia\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Class - EncryptorTest

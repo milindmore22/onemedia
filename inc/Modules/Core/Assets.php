@@ -9,8 +9,8 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Modules\Core;
 
-use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Framework\AssetLoaderTrait;
+use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Modules\MediaSharing\Attachment;
 use OneMedia\Modules\Settings\Settings;
 use OneMedia\Utils;

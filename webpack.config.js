@@ -18,16 +18,25 @@ const path = require( 'path' );
  * Each entrypoint will be built into its own enqueuable asset.
  */
 const scriptEntries = {
-	'media-sharing': path.resolve( process.cwd(), 'src/admin/media-sharing/index.tsx' ),
+	'media-sharing': path.resolve(
+		process.cwd(),
+		'src/admin/media-sharing/index.tsx'
+	),
 	settings: path.resolve( process.cwd(), 'src/admin/settings/index.tsx' ),
 	onboarding: path.resolve( process.cwd(), 'src/admin/onboarding/index.tsx' ),
-	'media-sync-filter': path.resolve( process.cwd(), 'src/js/media-sync-filter.ts' ),
+	'media-sync-filter': path.resolve(
+		process.cwd(),
+		'src/js/media-sync-filter.ts'
+	),
 	'media-frame': path.resolve( process.cwd(), 'src/js/media-frame.ts' ),
 	// SCSS/CSS styles
 	admin: path.resolve( process.cwd(), 'src/css/admin.scss' ),
 	editor: path.resolve( process.cwd(), 'src/css/editor.scss' ),
 	main: path.resolve( process.cwd(), 'src/css/main.scss' ),
-	'media-taxonomy': path.resolve( process.cwd(), 'src/css/media-taxonomy.scss' ),
+	'media-taxonomy': path.resolve(
+		process.cwd(),
+		'src/css/media-taxonomy.scss'
+	),
 };
 
 const scriptConfig = {

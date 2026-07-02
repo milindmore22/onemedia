@@ -65,8 +65,8 @@ final class Templates {
 	/**
 	 * Return template content as a string.
 	 *
-	 * @param string      $slug Template path.
-	 * @param string|null $name Optional. Template variation name.
+	 * @param string               $slug Template path.
+	 * @param string|null          $name Optional. Template variation name.
 	 * @param array<string, mixed> $args Optional. Data to pass to the template.
 	 * @return string Template markup.
 	 */

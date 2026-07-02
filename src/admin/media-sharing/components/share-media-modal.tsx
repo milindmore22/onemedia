@@ -1,5 +1,3 @@
-/* eslint-disable @wordpress/no-unsafe-wp-apis */
-
 /**
  * WordPress dependencies
  */
@@ -190,5 +188,3 @@ const ShareMediaModal = ( {
 };
 
 export default ShareMediaModal;
-
-/* eslint-enable @wordpress/no-unsafe-wp-apis */

@@ -11,8 +11,8 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Framework\Contracts\Abstracts;
 
-use WP_REST_Controller;
 use OneMedia\Framework\Contracts\Interfaces\Registrable;
+use WP_REST_Controller;
 
 /**
  * Class - Abstract_REST_Controller

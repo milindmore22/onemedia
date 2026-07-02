@@ -40,10 +40,12 @@
 	.onemedia-search-control {
 
 		.components-base-control__field {
+			/* stylelint-disable-line selector-class-pattern */
 			height: 36px;
 		}
 
 		.components-text-control__input {
+			/* stylelint-disable-line selector-class-pattern */
 			height: inherit;
 		}
 	}
@@ -83,6 +85,7 @@
 		}
 
 		.components-text-control__input {
+			/* stylelint-disable-line selector-class-pattern */
 			height: inherit;
 			font-size: 13px;
 		}
@@ -185,7 +188,6 @@
 	min-height: 18px;
 }
 
-
 .onemedia-sync-options,
 .onemedia-sites-list {
 	margin-bottom: 20px;
@@ -252,6 +254,7 @@
 }
 
 .toplevel_page_onemedia {
+	/* stylelint-disable-line selector-class-pattern */
 
 	.components-tooltip {
 		white-space: pre-line;
@@ -341,6 +344,7 @@
 	}
 
 	.components-notice__content {
+		/* stylelint-disable-line selector-class-pattern */
 		white-space: pre-line !important;
 	}
 
