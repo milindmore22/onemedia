@@ -44,7 +44,6 @@ const scriptEntries = {
 const scriptConfig = {
 	...defaultScriptConfig,
 	entry: {
-		...defaultScriptConfig.entry(),
 		...scriptEntries,
 	},
 
