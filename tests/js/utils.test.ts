@@ -108,6 +108,51 @@ describe( 'utils', () => {
 			expect( onFound ).toHaveBeenCalledTimes( 1 );
 			expect( onFound.mock.calls[ 0 ][ 0 ] ).toHaveLength( 1 );
 		} );
+
+		it( 'runs callback when matching elements are dynamically added to the DOM', async () => {
+			jest.useFakeTimers();
+			document.body.innerHTML = '';
+			const onFound = jest.fn();
+
+			const observer = observeElement( '.dynamic-target', onFound );
+
+			// Insert the element
+			const el = document.createElement( 'div' );
+			el.className = 'dynamic-target';
+			document.body.appendChild( el );
+
+			// Flush JSDOM MutationObserver microtasks
+			await Promise.resolve();
+			await Promise.resolve();
+
+			// Wait for the mutation observer and debounce to trigger
+			jest.advanceTimersByTime( 200 );
+			observer.disconnect();
+			jest.useRealTimers();
+
+			expect( onFound ).toHaveBeenCalledTimes( 1 );
+			expect( onFound.mock.calls[ 0 ][ 0 ] ).toHaveLength( 1 );
+		} );
+
+		it( 'does not run callback when DOM changes do not match selector', async () => {
+			jest.useFakeTimers();
+			document.body.innerHTML = '';
+			const onFound = jest.fn();
+
+			const observer = observeElement( '.target', onFound );
+
+			// Insert a non-matching element
+			const el = document.createElement( 'div' );
+			el.className = 'not-target';
+			document.body.appendChild( el );
+
+			await Promise.resolve();
+			jest.advanceTimersByTime( 200 );
+			observer.disconnect();
+			jest.useRealTimers();
+
+			expect( onFound ).not.toHaveBeenCalled();
+		} );
 	} );
 
 	describe( 'getFrameProperty', () => {
@@ -122,6 +167,38 @@ describe( 'utils', () => {
 		it( 'returns undefined for missing or invalid paths', () => {
 			expect( getFrameProperty( '' ) ).toBeUndefined();
 			expect( getFrameProperty( 'demo.missing' ) ).toBeUndefined();
+		} );
+
+		it( 'returns undefined when property access throws an exception', () => {
+			Object.defineProperty( window, 'throwy', {
+				get() {
+					throw new Error( 'Test exception' );
+				},
+				configurable: true,
+			} );
+
+			expect( getFrameProperty( 'throwy.value' ) ).toBeUndefined();
+
+			// Clean up window property
+			// @ts-expect-error -- deleting configurable property from window object
+			delete window.throwy;
+		} );
+
+		it( 'handles falsy values and function properties along the path', () => {
+			(
+				window as unknown as { demoNull: null; demoFunc: () => void }
+			 ).demoNull = null;
+			(
+				window as unknown as { demoNull: null; demoFunc: () => void }
+			 ).demoFunc = () => {};
+
+			expect( getFrameProperty( 'demoNull.value' ) ).toBeUndefined();
+			expect( getFrameProperty( 'demoFunc.value' ) ).toBeUndefined();
+
+			// @ts-expect-error -- cleanup
+			delete window.demoNull;
+			// @ts-expect-error -- cleanup
+			delete window.demoFunc;
 		} );
 	} );
 
@@ -164,6 +241,31 @@ describe( 'utils', () => {
 			} );
 
 			expect( listener ).not.toHaveBeenCalled();
+
+			document.removeEventListener(
+				'onemediaNotice',
+				listener as EventListener
+			);
+		} );
+
+		it( 'falls back to error type when type is missing', () => {
+			const listener = jest.fn();
+			document.addEventListener(
+				'onemediaNotice',
+				listener as EventListener
+			);
+
+			// @ts-expect-error -- testing fallback behavior for missing type
+			showSnackbarNotice( {
+				message: 'Something went wrong',
+			} );
+
+			expect( listener ).toHaveBeenCalledTimes( 1 );
+			const event = listener.mock.calls[ 0 ][ 0 ] as CustomEvent;
+			expect( event.detail ).toEqual( {
+				type: 'error',
+				message: 'Something went wrong',
+			} );
 
 			document.removeEventListener(
 				'onemediaNotice',
@@ -240,6 +342,91 @@ describe( 'utils', () => {
 				is_onemedia_sync: true,
 			} );
 			expect( observe ).toHaveBeenCalledWith( window.wp.Uploader.queue );
+		} );
+
+		it( 'handles missing multipart_params and missing wp.Uploader / library gracefully', () => {
+			const setOption = jest.fn();
+			const uploader = {
+				settings: {}, // no multipart_params
+				setOption,
+			};
+
+			const onceCallbacks: Record< string, () => void > = {};
+			const onCallbacks: Record< string, () => void > = {};
+
+			const frame = {
+				once: jest.fn( ( event: string, cb: () => void ) => {
+					onceCallbacks[ event ] = cb;
+				} ),
+				on: jest.fn( ( event: string, cb: () => void ) => {
+					onCallbacks[ event ] = cb;
+				} ),
+				uploader: {
+					uploader: {
+						uploader,
+					},
+				},
+				state: () => ( {
+					get: () => null, // library is null
+				} ),
+			};
+
+			// Delete global wp.Uploader temporarily
+			// @ts-expect-error -- mock environment
+			delete window.wp;
+
+			restrictMediaFrameUploadTypes(
+				frame as unknown as Parameters<
+					typeof restrictMediaFrameUploadTypes
+				>[ 0 ],
+				'jpg,png',
+				true
+			);
+
+			onceCallbacks[ 'uploader:ready' ]?.();
+			onCallbacks[ 'ready' ]?.();
+
+			expect( setOption ).toHaveBeenCalledWith( 'multipart_params', {
+				is_onemedia_sync: true,
+			} );
+		} );
+
+		it( 'uses false for isSync when the parameter is omitted', () => {
+			const setOption = jest.fn();
+			const uploader = {
+				settings: {},
+				setOption,
+			};
+
+			const onceCallbacks: Record< string, () => void > = {};
+
+			const frame = {
+				once: jest.fn( ( event: string, cb: () => void ) => {
+					onceCallbacks[ event ] = cb;
+				} ),
+				on: jest.fn(),
+				uploader: {
+					uploader: {
+						uploader,
+					},
+				},
+				state: () => ( {
+					get: () => null,
+				} ),
+			};
+
+			restrictMediaFrameUploadTypes(
+				frame as unknown as Parameters<
+					typeof restrictMediaFrameUploadTypes
+				>[ 0 ],
+				'jpg,png'
+			);
+
+			onceCallbacks[ 'uploader:ready' ]?.();
+
+			expect( setOption ).toHaveBeenCalledWith( 'multipart_params', {
+				is_onemedia_sync: false,
+			} );
 		} );
 	} );
 
