@@ -11,7 +11,7 @@ namespace OneMedia\Modules\MediaSharing;
 
 use OneMedia\Framework\Contracts\Interfaces\Registrable;
 use OneMedia\Modules\Core\Assets;
-use OneMedia\Modules\Settings\Admin as Settings_Admin;
+use OneMedia\Modules\Settings\Admin_Screen as Settings_Admin;
 use OneMedia\Modules\Settings\Settings;
 use OneMedia\Utils;
 

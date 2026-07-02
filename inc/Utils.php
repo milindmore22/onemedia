@@ -14,11 +14,6 @@ namespace OneMedia;
  */
 final class Utils {
 	/**
-	 * The templates dir.
-	 */
-	private const TEMPLATES_PATH = ONEMEDIA_DIR . '/templates';
-
-	/**
 	 * Allowed mime types array.
 	 *
 	 * This is a list of potentially supported mime types, any unsupported mime types will

@@ -11,7 +11,7 @@ declare( strict_types = 1 );
 
 namespace OneMedia;
 
-if ( ! class_exists( 'OneMedia\Framework\AutoloaderTrait' ) ) {
+if ( ! trait_exists( 'OneMedia\Framework\AutoloaderTrait' ) ) {
 	require_once ONEMEDIA_DIR . 'framework/AutoloaderTrait.php';
 }
 
