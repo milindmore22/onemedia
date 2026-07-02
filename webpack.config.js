@@ -23,7 +23,10 @@ const scriptEntries = {
 		'src/admin/media-sharing/index.tsx'
 	),
 	settings: path.resolve( process.cwd(), 'src/admin/settings/index.tsx' ),
-	onboarding: path.resolve( process.cwd(), 'src/admin/onboarding/index.tsx' ),
+	onboarding: [
+		path.resolve( process.cwd(), 'src/admin/onboarding/index.tsx' ),
+		path.resolve( process.cwd(), 'src/css/onboarding.scss' ),
+	],
 	'media-sync-filter': path.resolve(
 		process.cwd(),
 		'src/js/media-sync-filter.ts'
@@ -31,7 +34,6 @@ const scriptEntries = {
 	'media-frame': path.resolve( process.cwd(), 'src/js/media-frame.ts' ),
 	// SCSS/CSS styles
 	admin: path.resolve( process.cwd(), 'src/css/admin.scss' ),
-	editor: path.resolve( process.cwd(), 'src/css/editor.scss' ),
 	main: path.resolve( process.cwd(), 'src/css/main.scss' ),
 	'media-taxonomy': path.resolve(
 		process.cwd(),
