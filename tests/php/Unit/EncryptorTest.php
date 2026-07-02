@@ -9,7 +9,7 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Tests\Unit;
 
-use OneMedia\Encryptor;
+use OneMedia\Framework\Encryptor;
 use OneMedia\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -44,6 +44,7 @@ final class EncryptorTest extends TestCase {
 	 */
 	#[DataProvider( 'invalid_input_provider' )]
 	public function test_decrypt_returns_input_on_invalid_base64( string $invalid ): void {
+		$this->setExpectedIncorrectUsage( Encryptor::class . '::decrypt' );
 		$this->assertSame( $invalid, Encryptor::decrypt( $invalid ) );
 	}
 

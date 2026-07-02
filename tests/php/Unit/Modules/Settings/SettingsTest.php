@@ -9,7 +9,7 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Tests\Unit\Modules\Settings;
 
-use OneMedia\Encryptor;
+use OneMedia\Framework\Encryptor;
 use OneMedia\Modules\Settings\Settings;
 use OneMedia\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;

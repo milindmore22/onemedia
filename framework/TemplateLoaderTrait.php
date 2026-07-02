@@ -168,8 +168,18 @@ trait TemplateLoaderTrait {
 	 * @return string|false Located template path, or false if not found.
 	 */
 	private function locate_template( array $templates ): string|false {
-		// Sanitize templates array.
-		$templates = array_filter( array_map( 'sanitize_file_name', $templates ) );
+		// Sanitize templates array preserving directory structure but preventing traversal.
+		$templates = array_filter(
+			array_map(
+				static function ( string $template ): string {
+					// Remove any directory traversal attempts.
+					$template = str_replace( '..', '', $template );
+					// Allow alphanumeric characters, slashes, dashes, underscores, and dots.
+					return preg_replace( '/[^a-zA-Z0-9_\-\.\/\\\]/', '', $template );
+				},
+				$templates
+			)
+		);
 
 		if ( empty( $templates ) ) {
 			return false;

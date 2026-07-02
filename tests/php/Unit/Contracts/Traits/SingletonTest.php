@@ -9,7 +9,7 @@ declare( strict_types = 1 );
 
 namespace OneMedia\Tests\Unit\Contracts\Traits;
 
-use OneMedia\Contracts\Traits\Singleton;
+use OneMedia\Framework\Contracts\Traits\Singleton;
 use OneMedia\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -45,7 +45,7 @@ final class SingletonTest extends TestCase {
 	 * Tests instance returns the same object on repeat calls.
 	 */
 	public function test_instance_returns_singleton(): void {
-		$this->assertSame( SingletonTestDouble::instance(), SingletonTestDouble::instance() );
+		$this->assertSame( SingletonTestDouble::get_instance(), SingletonTestDouble::get_instance() );
 	}
 
 	/**
@@ -54,7 +54,7 @@ final class SingletonTest extends TestCase {
 	 * @expectedIncorrectUsage __clone
 	 */
 	public function test_clone_triggers_doing_it_wrong(): void {
-		SingletonTestDouble::instance()->__clone();
+		SingletonTestDouble::get_instance()->__clone();
 
 		$this->assertTrue( true );
 	}
@@ -65,7 +65,7 @@ final class SingletonTest extends TestCase {
 	 * @expectedIncorrectUsage __wakeup
 	 */
 	public function test_wakeup_triggers_doing_it_wrong(): void {
-		SingletonTestDouble::instance()->__wakeup();
+		SingletonTestDouble::get_instance()->__wakeup();
 
 		$this->assertTrue( true );
 	}

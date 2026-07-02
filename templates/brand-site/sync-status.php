@@ -7,7 +7,7 @@
 
 declare(strict_types = 1);
 
-$onemedia_sync_status = $vars['sync_status'] ?? '';
+$onemedia_sync_status = $args['sync_status'] ?? '';
 ?>
 
 <select name="onemedia_sync_status" id="onemedia_sync_status">

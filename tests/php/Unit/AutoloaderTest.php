@@ -55,10 +55,10 @@ final class AutoloaderTest extends TestCase {
 		$this->assertTrue( Autoloader::autoload(), 'Autoload should return true on subsequent calls' );
 	}
 
-	/**
-	 * Tests missing autoloader notice registers hooks for both admin screens.
-	 */
 	public function test_missing_autoloader_notice_adds_admin_notices(): void {
+		$this->setExpectedIncorrectUsage( Autoloader::class );
+		$this->setExpectedIncorrectUsage( Autoloader::class );
+
 		$method = new \ReflectionMethod( Autoloader::class, 'missing_autoloader_notice' );
 		$method->invoke( null );
 

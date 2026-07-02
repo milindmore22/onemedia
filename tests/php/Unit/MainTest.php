@@ -53,7 +53,7 @@ final class MainTest extends TestCase {
 	 * Tests the main plugin class returns a singleton instance.
 	 */
 	public function test_instance_returns_singleton(): void {
-		$this->assertSame( Main::instance(), Main::instance() );
+		$this->assertSame( Main::get_instance(), Main::get_instance() );
 	}
 
 	/**

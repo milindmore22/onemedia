@@ -35,10 +35,10 @@ class EncryptorTest extends TestCase {
 	/**
 	 * Test that decrypting invalid base64 data returns false.
 	 */
-	public function test_decrypt_returns_false_on_invalid_base64(): void {
+	public function test_decrypt_returns_raw_on_invalid_base64(): void {
 		$this->setExpectedIncorrectUsage( Encryptor::class . '::decrypt' );
 		$invalid_base64 = '!!!not-valid-base64!!!';
-		$this->assertFalse( Encryptor::decrypt( $invalid_base64 ) );
+		$this->assertSame( $invalid_base64, Encryptor::decrypt( $invalid_base64 ) );
 	}
 
 	/**

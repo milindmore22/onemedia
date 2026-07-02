@@ -38,30 +38,45 @@ test.describe( 'plugin activation', () => {
 		// Dismiss modal before interacting with plugin row.
 		await dismissOnboardingModal();
 
-		const activateLink = pluginRow.locator( 'a', { hasText: 'Activate' } );
+		// If the plugin is already active, deactivate it first to start clean.
+		const deactivateLinkAtStart = pluginRow.getByRole( 'link', {
+			name: /^Deactivate/,
+		} );
+		if ( await deactivateLinkAtStart.isVisible() ) {
+			await Promise.all( [
+				page.waitForURL( /plugins.php/ ),
+				deactivateLinkAtStart.click(),
+			] );
+			await dismissOnboardingModal();
+		}
+
+		const activateLink = pluginRow.getByRole( 'link', {
+			name: /^Activate/,
+		} );
 
 		await Promise.all( [
 			page.waitForURL( /plugins.php/ ),
 			activateLink.click(),
 		] );
 
-		await expect(
-			pluginRow.locator( 'a', { hasText: 'Deactivate' } )
-		).toBeVisible( { timeout: 10000 } );
+		const deactivateLink = pluginRow.getByRole( 'link', {
+			name: /^Deactivate/,
+		} );
+
+		await expect( deactivateLink ).toBeVisible( { timeout: 10000 } );
 
 		// Dismiss modal again after activation.
 		await dismissOnboardingModal();
 
-		const deactivateLink = pluginRow.locator( 'a', {
-			hasText: 'Deactivate',
-		} );
 		await Promise.all( [
 			page.waitForURL( /plugins.php/ ),
 			deactivateLink.click(),
 		] );
 
-		await expect(
-			pluginRow.locator( 'a', { hasText: 'Activate' } )
-		).toBeVisible( { timeout: 10000 } );
+		const activateLinkAfter = pluginRow.getByRole( 'link', {
+			name: /^Activate/,
+		} );
+
+		await expect( activateLinkAfter ).toBeVisible( { timeout: 10000 } );
 	} );
 } );

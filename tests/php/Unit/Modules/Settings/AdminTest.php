@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin settings screen unit tests.
+ * Admin_Screen settings screen unit tests.
  *
  * @package OneMedia\Tests\Unit\Modules\Settings
  */
@@ -10,15 +10,15 @@ declare( strict_types = 1 );
 namespace OneMedia\Tests\Unit\Modules\Settings;
 
 use OneMedia\Modules\Core\Assets;
-use OneMedia\Modules\Settings\Admin;
+use OneMedia\Modules\Settings\Admin_Screen;
 use OneMedia\Modules\Settings\Settings;
 use OneMedia\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * Tests for the Settings\Admin class.
+ * Tests for the Settings\Admin_Screen class.
  */
-#[CoversClass( Admin::class )]
+#[CoversClass( Admin_Screen::class )]
 final class AdminTest extends TestCase {
 	/**
 	 * {@inheritDoc}
@@ -53,10 +53,10 @@ final class AdminTest extends TestCase {
 	 * Ensures the class can be instantiated and hook methods can be called without error.
 	 */
 	public function test_class_instantiation(): void {
-		$admin = new Admin();
+		$admin = new Admin_Screen();
 
 		$admin->register_hooks();
-		$admin->enqueue_scripts( Admin::SCREEN_ID );
+		$admin->enqueue_scripts( Admin_Screen::SCREEN_ID );
 
 		// If we made it this far with no errors, we are good.
 		$this->assertTrue( true );
@@ -66,34 +66,34 @@ final class AdminTest extends TestCase {
 	 * Ensures the top-level menu page is registered.
 	 */
 	public function test_add_admin_menu_registers_menu_page(): void {
-		( new Admin() )->add_admin_menu();
+		( new Admin_Screen() )->add_admin_menu();
 
-		$this->assertTrue( $this->menu_contains_slug( Admin::MENU_SLUG ) );
+		$this->assertTrue( $this->menu_contains_slug( Admin_Screen::MENU_SLUG ) );
 	}
 
 	/**
 	 * Ensures the settings submenu page is registered.
 	 */
 	public function test_add_submenu_registers_submenu_page(): void {
-		$admin = new Admin();
+		$admin = new Admin_Screen();
 
 		$admin->add_admin_menu();
 		$admin->add_submenu();
 
-		$this->assertArrayHasKey( Admin::MENU_SLUG, $GLOBALS['submenu'] );
-		$this->assertTrue( $this->submenu_contains_slug( Admin::MENU_SLUG, Admin::SCREEN_ID ) );
+		$this->assertArrayHasKey( Admin_Screen::MENU_SLUG, $GLOBALS['submenu'] );
+		$this->assertTrue( $this->submenu_contains_slug( Admin_Screen::MENU_SLUG, Admin_Screen::SCREEN_ID ) );
 	}
 
 	/**
 	 * Tests remove_default_submenu removes the duplicate parent menu slug from the submenu.
 	 */
 	public function test_remove_default_submenu_removes_duplicate_menu_slug(): void {
-		$admin = new Admin();
+		$admin = new Admin_Screen();
 		$admin->add_admin_menu();
 		$admin->add_submenu();
 		$admin->remove_default_submenu();
 
-		$this->assertFalse( $this->submenu_contains_slug( Admin::MENU_SLUG, Admin::MENU_SLUG ) );
+		$this->assertFalse( $this->submenu_contains_slug( Admin_Screen::MENU_SLUG, Admin_Screen::MENU_SLUG ) );
 	}
 
 	/**
@@ -101,7 +101,7 @@ final class AdminTest extends TestCase {
 	 */
 	public function test_screen_callback_outputs_expected_html(): void {
 		ob_start();
-		( new Admin() )->screen_callback();
+		( new Admin_Screen() )->screen_callback();
 		$output = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'onemedia-settings-page', $output );
@@ -113,20 +113,20 @@ final class AdminTest extends TestCase {
 	 * Ensures the plugin action links include a settings link.
 	 */
 	public function test_add_action_links_appends_settings_link(): void {
-		$admin = new Admin();
+		$admin = new Admin_Screen();
 
 		// Test input yields 1 link with correct URL.
 		$links = $admin->add_action_links( [] );
 		$this->assertCount( 1, $links );
 		$this->assertStringContainsString( 'Settings', $links[0] );
-		$this->assertStringContainsString( 'admin.php?page=' . Admin::SCREEN_ID, $links[0] );
+		$this->assertStringContainsString( 'admin.php?page=' . Admin_Screen::SCREEN_ID, $links[0] );
 
 		// Test existing links are preserved.
 		$links = $admin->add_action_links( [ '<a href="#">Existing</a>' ] );
 		$this->assertCount( 2, $links );
 
 		// Test invalid input triggers _doing_it_wrong.
-		$this->setExpectedIncorrectUsage( Admin::class . '::add_action_links' );
+		$this->setExpectedIncorrectUsage( Admin_Screen::class . '::add_action_links' );
 		$admin->add_action_links( 'not-an-array' );
 	}
 
@@ -135,7 +135,7 @@ final class AdminTest extends TestCase {
 	 */
 	public function test_add_body_classes_returns_classes_string(): void {
 		set_current_screen( 'plugins.php' );
-		$admin = new Admin();
+		$admin = new Admin_Screen();
 
 		$classes = $admin->add_body_classes( '' );
 
@@ -173,7 +173,7 @@ final class AdminTest extends TestCase {
 		set_current_screen( 'plugins.php' );
 
 		ob_start();
-		( new Admin() )->inject_site_selection_modal();
+		( new Admin_Screen() )->inject_site_selection_modal();
 		$output = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'onemedia-site-selection-modal', $output );
@@ -188,7 +188,7 @@ final class AdminTest extends TestCase {
 		set_current_screen( 'plugins.php' );
 
 		ob_start();
-		( new Admin() )->inject_site_selection_modal();
+		( new Admin_Screen() )->inject_site_selection_modal();
 		$output = (string) ob_get_clean();
 
 		$this->assertSame( '', trim( $output ) );
@@ -204,7 +204,7 @@ final class AdminTest extends TestCase {
 	public function test_add_body_classes_returns_unchanged_when_no_current_screen(): void {
 		unset( $GLOBALS['current_screen'] );
 
-		$result = ( new Admin() )->add_body_classes( 'original-classes' );
+		$result = ( new Admin_Screen() )->add_body_classes( 'original-classes' );
 
 		$this->assertSame( 'original-classes', $result );
 	}
@@ -220,7 +220,7 @@ final class AdminTest extends TestCase {
 	public function test_enqueue_scripts_enqueues_settings_scripts_on_settings_screen(): void {
 		set_current_screen( 'toplevel_page_onemedia-settings' );
 
-		( new Admin() )->enqueue_scripts( 'toplevel_page_onemedia-settings' );
+		( new Admin_Screen() )->enqueue_scripts( 'toplevel_page_onemedia-settings' );
 
 		$this->assertTrue( wp_script_is( Assets::SETTINGS_SCRIPT_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_script_is( Assets::ONBOARDING_SCRIPT_HANDLE, 'enqueued' ) );
@@ -236,7 +236,7 @@ final class AdminTest extends TestCase {
 	public function test_enqueue_scripts_bails_when_no_current_screen(): void {
 		unset( $GLOBALS['current_screen'] );
 
-		( new Admin() )->enqueue_scripts( 'toplevel_page_onemedia-settings' );
+		( new Admin_Screen() )->enqueue_scripts( 'toplevel_page_onemedia-settings' );
 
 		$this->assertFalse( wp_script_is( Assets::SETTINGS_SCRIPT_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Assets::ONBOARDING_SCRIPT_HANDLE, 'enqueued' ) );
@@ -278,11 +278,11 @@ final class AdminTest extends TestCase {
 	 */
 	private function remove_menu_entries(): void {
 		foreach ( (array) ( $GLOBALS['menu'] ?? [] ) as $index => $menu_item ) {
-			if ( isset( $menu_item[2] ) && Admin::MENU_SLUG === $menu_item[2] ) {
+			if ( isset( $menu_item[2] ) && Admin_Screen::MENU_SLUG === $menu_item[2] ) {
 				unset( $GLOBALS['menu'][ $index ] );
 			}
 		}
 
-		unset( $GLOBALS['submenu'][ Admin::MENU_SLUG ] );
+		unset( $GLOBALS['submenu'][ Admin_Screen::MENU_SLUG ] );
 	}
 }

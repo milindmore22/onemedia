@@ -23,6 +23,20 @@ trait AutoloaderTrait {
 	abstract private static function get_autoloader_error_message(): string;
 
 	/**
+	 * Track loaded status.
+	 *
+	 * @var bool
+	 */
+	private static bool $is_loaded = false;
+
+	/**
+	 * Track loaded files.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static array $loaded_files = [];
+
+	/**
 	 * Attempts to load the autoloader file, if it exists.
 	 *
 	 * @param string $autoloader_file The path to the autoloader file.
@@ -30,10 +44,12 @@ trait AutoloaderTrait {
 	 * @return bool Whether the autoloader was successfully loaded.
 	 */
 	private static function require_autoloader( string $autoloader_file ): bool {
-		// Use a local static variable to track if the autoloader has already been loaded.
-		static $loaded = [];
-		if ( isset( $loaded[ $autoloader_file ] ) ) {
-			return $loaded[ $autoloader_file ];
+		if ( ! self::$is_loaded ) {
+			self::$loaded_files = [];
+		}
+
+		if ( isset( self::$loaded_files[ $autoloader_file ] ) ) {
+			return self::$loaded_files[ $autoloader_file ];
 		}
 
 		if ( ! is_readable( $autoloader_file ) ) {
@@ -41,9 +57,12 @@ trait AutoloaderTrait {
 			return false;
 		}
 
-		$loaded[ $autoloader_file ] = (bool) require_once $autoloader_file; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- Autoloader is a Composer file.
+		self::$loaded_files[ $autoloader_file ] = (bool) require_once $autoloader_file; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- Autoloader is a Composer file.
+		if ( self::$loaded_files[ $autoloader_file ] ) {
+			self::$is_loaded = true;
+		}
 
-		return $loaded[ $autoloader_file ];
+		return self::$loaded_files[ $autoloader_file ];
 	}
 
 	/**

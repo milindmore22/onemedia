@@ -89,7 +89,7 @@ final class Encryptor {
 				'Invalid input: not a valid base64-encoded string.',
 				'0.0.1',
 			);
-			return false;
+			return $raw_value;
 		}
 
 		// Extract IV, tag, and ciphertext.
